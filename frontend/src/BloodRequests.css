@@ -1,0 +1,126 @@
+
+.requests-page {
+  padding: 30px;
+  background: #fffafa;
+  min-height: 100vh;
+}
+
+.requests-page h1 {
+  color: #c62828;
+  margin-bottom: 8px;
+}
+
+.requests-page p {
+  color: #666;
+  margin-bottom: 25px;
+}
+
+.request-form {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+  max-width: 600px;
+  margin-bottom: 35px;
+}
+
+.request-form h2,
+.requests-table h2 {
+  color: #b71c1c;
+  margin-bottom: 20px;
+}
+
+.request-form input,
+.request-form select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.request-form button {
+  background: #c62828;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.request-form button:hover {
+  background: #991b1b;
+}
+
+.requests-table {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  overflow-x: auto;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.requests-table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+}
+
+.requests-table th,
+.requests-table td {
+  padding: 12px;
+  border: 1px solid #eee;
+  text-align: center;
+}
+
+.requests-table th {
+  background: #c62828;
+  color: white;
+}
+
+.requests-table tr:nth-child(even) {
+  background: #fff3f3;
+}
+
+.request-filters {
+  display: flex;
+  gap: 15px;
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+
+.request-filters input,
+.request-filters select {
+  padding: 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 15px;
+  outline: none;
+  min-width: 220px;
+  background: white;
+}
+
+.request-filters input:focus,
+.request-filters select:focus {
+  border-color: #c62828;
+  box-shadow: 0 0 5px rgba(198, 40, 40, 0.2);
+}
+
+.request-filters input {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .request-filters {
+    flex-direction: column;
+  }
+
+  .request-filters input,
+  .request-filters select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

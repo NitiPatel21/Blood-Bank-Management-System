@@ -1,0 +1,104 @@
+
+.about-page {
+  min-height: 100vh;
+  background: #f8fafc;
+  font-family: Arial, sans-serif;
+  color: #14213d;
+  padding-bottom: 40px;
+}
+
+.about-hero {
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  color: white;
+  text-align: center;
+  padding: 70px 20px;
+}
+
+.about-hero h1 {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.about-hero p {
+  font-size: 18px;
+  margin: 0;
+}
+
+.about-content {
+  max-width: 950px;
+  margin: 40px auto;
+  padding: 35px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.about-content h2 {
+  color: #dc2626;
+  font-size: 25px;
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.about-content p {
+  color: #475569;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.about-highlight {
+  max-width: 950px;
+  margin: 30px auto;
+  padding: 35px 20px;
+  text-align: center;
+  background: #fff1f2;
+  border-radius: 12px;
+  border: 1px solid #fecaca;
+}
+
+.about-highlight h2 {
+  color: #dc2626;
+  font-size: 28px;
+}
+
+.about-highlight p {
+  color: #475569;
+  font-size: 17px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .about-hero {
+    padding: 45px 15px;
+  }
+
+  .about-hero h1 {
+    font-size: 30px;
+  }
+
+  .about-hero p {
+    font-size: 15px;
+  }
+
+  .about-content {
+    margin: 20px 12px;
+    padding: 20px;
+  }
+
+  .about-content h2 {
+    font-size: 21px;
+  }
+
+  .about-content p {
+    font-size: 14px;
+  }
+
+  .about-highlight {
+    margin: 20px 12px;
+    padding: 25px 15px;
+  }
+
+  .about-highlight h2 {
+    font-size: 22px;
+  }
+}
