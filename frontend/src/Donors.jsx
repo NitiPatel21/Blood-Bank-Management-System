@@ -121,7 +121,11 @@ function Donors() {
 
   // DELETE / DEACTIVATE DONOR
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to deactivate this donor?")) {
+    if (
+      !window.confirm(
+        "Are you sure you want to deactivate this donor?"
+      )
+    ) {
       return;
     }
 
@@ -138,7 +142,9 @@ function Donors() {
         }
       );
 
-      const data = await response.json();
+      const data = response.status === 204
+        ? {}
+        : await response.json();
 
       if (response.ok) {
         alert("Donor Deactivated Successfully!");
@@ -161,11 +167,31 @@ function Donors() {
 
   return (
     <div className="donors-page">
-      <div className="donors-header">
-        <h1>🩸 Blood Donors</h1>
-        <p>All registered blood donors</p>
-      </div>
 
+      {/* DONORS HEADER WITH RIGHT SIDE IMAGE */}
+      <section className="donors-hero">
+
+        <div className="donors-header">
+          <h1>🩸 Blood Donors</h1>
+          <p>All registered blood donors</p>
+          <h3>Every Donor Is A Life Saver ❤️</h3>
+        </div>
+
+        <div className="donors-hero-image">
+          <img
+            src="https://images.pexels.com/photos/12193090/pexels-photo-12193090.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            alt="Person donating blood in a medical center"
+          />
+
+          <div className="donors-image-caption">
+            <h2>Be A Hero</h2>
+            <p>Donate Blood. Save Lives.</p>
+          </div>
+        </div>
+
+      </section>
+
+      {/* ADD DONOR BUTTON */}
       <button
         className="add-donor-btn"
         onClick={() => {
@@ -176,6 +202,7 @@ function Donors() {
         + Add New Donor
       </button>
 
+      {/* ADD / EDIT DONOR FORM */}
       {showForm && (
         <div className="donor-form-container">
           <h2>{editId ? "Edit Donor" : "Add New Donor"}</h2>
@@ -217,6 +244,7 @@ function Donors() {
               required
             >
               <option value="">Select Blood Group</option>
+
               {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
                 (group) => (
                   <option key={group} value={group}>
@@ -262,110 +290,115 @@ function Donors() {
         </div>
       )}
 
-      
-{loading ? (
-  <p>Loading donors...</p>
-) : (
-  <>
-    {/* DESKTOP TABLE */}
-    <div className="donors-table-container desktop-donors">
-      <table className="donors-table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Gender</th>
-            <th>Blood Group</th>
-            <th>Phone</th>
-            <th>Email</th>
-            <th>Address</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {donors.length > 0 ? (
-            donors.map((donor) => (
-              <tr key={donor.id}>
-                <td>{donor.id}</td>
-                <td>{donor.name}</td>
-                <td>{donor.age}</td>
-                <td>{donor.gender}</td>
-                <td className="blood-group">{donor.blood_group}</td>
-                <td>{donor.phone}</td>
-                <td>{donor.email}</td>
-                <td>{donor.address}</td>
-                <td>
-                  <button
-                    className="edit-btn"
-                    onClick={() => handleEdit(donor)}
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    className="delete-btn"
-                    onClick={() => handleDelete(donor.id)}
-                  >
-                    Deactivate
-                  </button>
-                </td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="9">No Donors Found</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
-
-    {/* MOBILE DONOR CARDS */}
-    <div className="mobile-donors">
-      {donors.length > 0 ? (
-        donors.map((donor) => (
-          <div className="donor-mobile-card" key={donor.id}>
-            <div className="donor-card-header">
-              <h3>{donor.name}</h3>
-              <span className="blood-group-badge">
-                {donor.blood_group}
-              </span>
-            </div>
-
-            <div className="donor-card-details">
-              <p><strong>ID:</strong> {donor.id}</p>
-              <p><strong>Age:</strong> {donor.age}</p>
-              <p><strong>Gender:</strong> {donor.gender}</p>
-              <p><strong>Phone:</strong> {donor.phone}</p>
-              <p><strong>Email:</strong> {donor.email}</p>
-              <p><strong>Address:</strong> {donor.address}</p>
-            </div>
-
-            <div className="donor-card-actions">
-              <button
-                className="edit-btn"
-                onClick={() => handleEdit(donor)}
-              >
-                Edit
-              </button>
-
-              <button
-                className="delete-btn"
-                onClick={() => handleDelete(donor.id)}
-              >
-                Deactivate
-              </button>
-            </div>
-          </div>
-        ))
+      {/* DONOR DATA */}
+      {loading ? (
+        <p>Loading donors...</p>
       ) : (
-        <p>No Donors Found</p>
+        <>
+          {/* DESKTOP TABLE */}
+          <div className="donors-table-container desktop-donors">
+            <table className="donors-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Age</th>
+                  <th>Gender</th>
+                  <th>Blood Group</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Address</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {donors.length > 0 ? (
+                  donors.map((donor) => (
+                    <tr key={donor.id}>
+                      <td>{donor.id}</td>
+                      <td>{donor.name}</td>
+                      <td>{donor.age}</td>
+                      <td>{donor.gender}</td>
+                      <td className="blood-group">
+                        {donor.blood_group}
+                      </td>
+                      <td>{donor.phone}</td>
+                      <td>{donor.email}</td>
+                      <td>{donor.address}</td>
+                      <td>
+                        <button
+                          className="edit-btn"
+                          onClick={() => handleEdit(donor)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          className="delete-btn"
+                          onClick={() => handleDelete(donor.id)}
+                        >
+                          Deactivate
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="9">No Donors Found</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {/* MOBILE DONOR CARDS */}
+          <div className="mobile-donors">
+            {donors.length > 0 ? (
+              donors.map((donor) => (
+                <div className="donor-mobile-card" key={donor.id}>
+
+                  <div className="donor-card-header">
+                    <h3>{donor.name}</h3>
+                    <span className="blood-group-badge">
+                      {donor.blood_group}
+                    </span>
+                  </div>
+
+                  <div className="donor-card-details">
+                    <p><strong>ID:</strong> {donor.id}</p>
+                    <p><strong>Age:</strong> {donor.age}</p>
+                    <p><strong>Gender:</strong> {donor.gender}</p>
+                    <p><strong>Phone:</strong> {donor.phone}</p>
+                    <p><strong>Email:</strong> {donor.email}</p>
+                    <p><strong>Address:</strong> {donor.address}</p>
+                  </div>
+
+                  <div className="donor-card-actions">
+                    <button
+                      className="edit-btn"
+                      onClick={() => handleEdit(donor)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className="delete-btn"
+                      onClick={() => handleDelete(donor.id)}
+                    >
+                      Deactivate
+                    </button>
+                  </div>
+
+                </div>
+              ))
+            ) : (
+              <p>No Donors Found</p>
+            )}
+          </div>
+        </>
       )}
-    </div>
-  </>
-)}
+
     </div>
   );
 }

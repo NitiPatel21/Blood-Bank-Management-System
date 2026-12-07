@@ -20,101 +20,134 @@ function Dashboard() {
     navigate("/login");
   };
 
-  
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const token = localStorage.getItem("access_token");
+  // FETCH DASHBOARD DATA
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const token = localStorage.getItem("access_token");
 
-      const headers = {
-        Authorization: `Bearer ${token}`,
-      };
+        const headers = {
+          Authorization: `Bearer ${token}`,
+        };
 
-      const [donorRes, inventoryRes, donationRes, requestRes] =
-        await Promise.all([
+        const [
+          donorRes,
+          inventoryRes,
+          donationRes,
+          requestRes,
+        ] = await Promise.all([
           fetch("http://127.0.0.1:8000/api/donors/", { headers }),
           fetch("http://127.0.0.1:8000/api/inventory/", { headers }),
           fetch("http://127.0.0.1:8000/api/donations/", { headers }),
-          fetch("http://127.0.0.1:8000/api/requests/", { headers })
+          fetch("http://127.0.0.1:8000/api/requests/", { headers }),
         ]);
 
-      if (
-        !donorRes.ok ||
-        !inventoryRes.ok ||
-        !donationRes.ok ||
-        !requestRes.ok
-      ) {
-        throw new Error("API data loading failed");
+        if (
+          !donorRes.ok ||
+          !inventoryRes.ok ||
+          !donationRes.ok ||
+          !requestRes.ok
+        ) {
+          throw new Error("API data loading failed");
+        }
+
+        const donorData = await donorRes.json();
+        const inventoryData = await inventoryRes.json();
+        const donationData = await donationRes.json();
+        const requestData = await requestRes.json();
+
+        setDonors(donorData);
+        setInventory(inventoryData);
+        setDonations(donationData);
+        setRequests(requestData);
+
+      } catch (error) {
+        console.log("Dashboard Error:", error);
       }
+    };
 
-      const donorData = await donorRes.json();
-      const inventoryData = await inventoryRes.json();
-      const donationData = await donationRes.json();
-      const requestData = await requestRes.json();
+    fetchData();
+  }, []);
 
-      setDonors(donorData);
-      setInventory(inventoryData);
-      setDonations(donationData);
-      setRequests(requestData);
-
-    } catch (error) {
-      console.log("Dashboard Error:", error);
-    }
-  };
-
-  fetchData();
-}, []);
-
+  // TOTAL BLOOD UNITS
   const totalUnits = inventory.reduce(
-    (total, item) => total + Number(item.units || 0), 0
+    (total, item) => total + Number(item.units || 0),
+    0
   );
 
+  // REQUEST STATUS COUNT
   const approvedRequests = requests.filter(
-    item => item.status === "Approved"
+    (item) => item.status === "Approved"
   ).length;
 
   const pendingRequests = requests.filter(
-    item => item.status === "Pending"
+    (item) => item.status === "Pending"
   ).length;
 
   const rejectedRequests = requests.filter(
-    item => item.status === "Rejected"
+    (item) => item.status === "Rejected"
   ).length;
 
+  // RECENT RECORDS
   const recentDonations = [...donations].slice(-5).reverse();
   const recentRequests = [...requests].slice(-5).reverse();
 
   return (
     <div className="dashboard">
+
+      {/* SIDEBAR */}
       <aside className="sidebar">
         <h2>🩸 Blood Bank</h2>
 
-        
-    <nav>
-       <Link to="/dashboard">Dashboard</Link>
-       <Link to="/donors">Donors</Link>
-       <Link to="/inventory">Blood Inventory</Link>
-       <Link to="/donations">Donations</Link>
-       <Link to="/requests">Blood Requests</Link>
+        <nav>
+          <Link to="/dashboard">Dashboard</Link>
+          <Link to="/donors">Donors</Link>
+          <Link to="/inventory">Blood Inventory</Link>
+          <Link to="/donations">Donations</Link>
+          <Link to="/requests">Blood Requests</Link>
 
-    <button
-        type="button"
-         onClick={handleLogout}
-         className="logout-btn"
-         >
-         Logout
-    </button>
-      </nav>
-
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="logout-btn"
+          >
+            Logout
+          </button>
+        </nav>
       </aside>
 
+      {/* MAIN CONTENT */}
       <main className="main-content">
-        <div className="dashboard-header">
-          <h1>Dashboard Overview</h1>
-          <p>Welcome to Blood Bank Management System</p>
-        </div>
 
-        <div className="dashboard-cards">
+        {/* DASHBOARD HEADER + RIGHT IMAGE */}
+        <section className="dashboard-hero">
+
+          <div className="dashboard-header">
+            <h1>Dashboard Overview</h1>
+            <p>Welcome to Blood Bank Management System</p>
+
+            <h3 className="dashboard-welcome">
+              Together We Can Save Lives ❤️
+            </h3>
+          </div>
+
+          <div className="dashboard-side-image">
+            <img
+              src="https://images.pexels.com/photos/4531306/pexels-photo-4531306.jpeg?auto=compress&cs=tinysrgb&w=1200"
+              alt="Blood Bank Medical Supplies"
+            />
+
+            <div className="dashboard-image-caption">
+              <h2>Every Drop Counts!</h2>
+              <p>Manage Blood. Save Lives.</p>
+            </div>
+          </div>
+
+        </section>
+
+        {/* DASHBOARD SUMMARY CARDS */}
+        <section className="dashboard-cards">
+
           <div className="dash-card">
             <span>👥</span>
             <h3>Total Donors</h3>
@@ -156,13 +189,15 @@ useEffect(() => {
             <h3>Rejected Requests</h3>
             <h2>{rejectedRequests}</h2>
           </div>
-        </div>
 
+        </section>
+
+        {/* BLOOD GROUP INVENTORY */}
         <section className="inventory-section">
           <h2>Blood Group Wise Inventory</h2>
 
           <div className="dashboard-cards">
-            {inventory.map(item => (
+            {inventory.map((item) => (
               <div className="dash-card" key={item.id}>
                 <span>🩸</span>
                 <h3>{item.blood_group}</h3>
@@ -172,6 +207,7 @@ useEffect(() => {
           </div>
         </section>
 
+        {/* RECENT DONATIONS */}
         <section className="recent-donations">
           <h2>Recent Donations</h2>
 
@@ -188,7 +224,7 @@ useEffect(() => {
 
               <tbody>
                 {recentDonations.length > 0 ? (
-                  recentDonations.map(item => (
+                  recentDonations.map((item) => (
                     <tr key={item.id}>
                       <td>{item.donor_id}</td>
                       <td>{item.blood_group}</td>
@@ -206,6 +242,7 @@ useEffect(() => {
           </div>
         </section>
 
+        {/* RECENT BLOOD REQUESTS */}
         <section className="recent-requests">
           <h2>Recent Blood Requests</h2>
 
@@ -223,14 +260,16 @@ useEffect(() => {
 
               <tbody>
                 {recentRequests.length > 0 ? (
-                  recentRequests.map(item => (
+                  recentRequests.map((item) => (
                     <tr key={item.id}>
                       <td>{item.patient_name}</td>
                       <td>{item.blood_group}</td>
                       <td>{item.units_required}</td>
                       <td>{item.hospital_name}</td>
                       <td>
-                        <span className={`status-badge ${item.status?.toLowerCase()}`}>
+                        <span
+                          className={`status-badge ${item.status?.toLowerCase()}`}
+                        >
                           {item.status}
                         </span>
                       </td>
@@ -246,10 +285,15 @@ useEffect(() => {
           </div>
         </section>
 
+        {/* BOTTOM WELCOME CARD */}
         <div className="welcome-card">
           <h2>Save Lives, Donate Blood ❤️</h2>
-          <p>Your blood donation can give someone another chance at life.</p>
+          <p>
+            Your blood donation can give someone another
+            chance at life.
+          </p>
         </div>
+
       </main>
     </div>
   );

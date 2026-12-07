@@ -127,3 +127,151 @@
     padding: 18px 12px;
   }
 }
+
+
+
+/* INVENTORY HERO SECTION */
+
+.inventory-hero {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 40px;
+}
+
+.inventory-hero-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.inventory-hero-content h1 {
+  color: #dc2626;
+  font-size: 42px;
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.inventory-hero-content .inventory-subtitle {
+  color: #64748b;
+  font-size: 19px;
+  margin-bottom: 25px;
+}
+
+.inventory-hero-content h3 {
+  color: #14213d;
+  font-size: 22px;
+  margin-bottom: 25px;
+}
+
+.inventory-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #475569;
+  font-size: 16px;
+}
+
+/* LARGE RIGHT SIDE IMAGE */
+
+.inventory-hero-image {
+  flex: 0 0 60%;
+  width: 60%;
+  max-width: 850px;
+  height: 430px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.17);
+}
+
+.inventory-hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.inventory-image-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 25px;
+  color: white;
+  background: linear-gradient(
+    transparent,
+    rgba(20, 33, 61, 0.88)
+  );
+}
+
+.inventory-image-caption h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.inventory-image-caption p {
+  font-size: 16px;
+  margin: 0;
+}
+
+/* INVENTORY CARDS SECTION */
+
+.inventory-section {
+  margin-top: 35px;
+}
+
+.inventory-section-title {
+  color: #14213d;
+  font-size: 30px;
+  margin-bottom: 25px;
+}
+
+/* TABLET RESPONSIVE */
+
+@media (max-width: 768px) {
+  .inventory-hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .inventory-hero-content h1 {
+    font-size: 32px;
+  }
+
+  .inventory-hero-image {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    height: 320px;
+  }
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+  .inventory-hero {
+    gap: 20px;
+  }
+
+  .inventory-hero-content h1 {
+    font-size: 28px;
+  }
+
+  .inventory-hero-content h3 {
+    font-size: 19px;
+  }
+
+  .inventory-hero-image {
+    height: 280px;
+  }
+
+  .inventory-image-caption h2 {
+    font-size: 23px;
+  }
+
+  .inventory-section-title {
+    font-size: 24px;
+  }
+}

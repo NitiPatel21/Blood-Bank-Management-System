@@ -1,4 +1,4 @@
-import ForgotPassword from "./ForgotPassword";
+
 import React from "react";
 import {
   BrowserRouter,
@@ -6,6 +6,9 @@ import {
   Route,
   Navigate
 } from "react-router-dom";
+
+import ForgotPassword from "./ForgotPassword";
+import MainLayout from "./MainLayout";
 
 import Request from "./Request";
 import Home from "./Home";
@@ -18,7 +21,7 @@ import Donors from "./Donors";
 import Inventory from "./Inventory";
 import Donation from "./Donation";
 
-// Login protection
+// LOGIN PROTECTION
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("access_token");
 
@@ -29,38 +32,34 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+
+        {/* PUBLIC PAGES */}
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
-
-        <Route
-          path="/dashboard"
-          element={<ProtectedRoute><Dashboard /></ProtectedRoute>}
-        />
-        <Route
-          path="/donors"
-          element={<ProtectedRoute><Donors /></ProtectedRoute>}
-        />
-        <Route
-          path="/inventory"
-          element={<ProtectedRoute><Inventory /></ProtectedRoute>}
-        />
-        <Route
-          path="/donations"
-          element={<ProtectedRoute><Donation /></ProtectedRoute>}
-        />
-        <Route
-          path="/requests"
-          element={<ProtectedRoute><Request /></ProtectedRoute>}
-        />
         <Route
           path="/forgot-password"
           element={<ForgotPassword />}
         />
+
+        {/* ALL PROTECTED PAGES WITH COMMON SIDEBAR */}
+        <Route
+          element={
+            <ProtectedRoute>
+              <MainLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/donors" element={<Donors />} />
+          <Route path="/inventory" element={<Inventory />} />
+          <Route path="/donations" element={<Donation />} />
+          <Route path="/requests" element={<Request />} />
+        </Route>
+
       </Routes>
-   
     </BrowserRouter>
   );
 }

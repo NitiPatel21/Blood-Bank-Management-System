@@ -17,11 +17,13 @@ function Request() {
     request_date: "",
   });
 
+  // API HEADERS
   const getHeaders = () => ({
     "Content-Type": "application/json",
     Authorization: `Bearer ${localStorage.getItem("access_token")}`,
   });
 
+  // FETCH REQUESTS
   const fetchRequests = async () => {
     try {
       const response = await fetch(
@@ -35,6 +37,7 @@ function Request() {
 
       const data = await response.json();
       setRequests(Array.isArray(data) ? data : []);
+
     } catch (error) {
       console.log("Request Error:", error);
       setRequests([]);
@@ -45,6 +48,7 @@ function Request() {
     fetchRequests();
   }, []);
 
+  // SEARCH AND STATUS FILTER
   const filteredRequests = requests.filter((item) => {
     const searchText = search.toLowerCase();
 
@@ -60,6 +64,7 @@ function Request() {
     return matchesSearch && matchesStatus;
   });
 
+  // FORM INPUT CHANGE
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -67,6 +72,7 @@ function Request() {
     });
   };
 
+  // ADD NEW REQUEST
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -102,15 +108,18 @@ function Request() {
 
         setShowForm(false);
         alert("Blood Request Added Successfully!");
+
       } else {
         alert(JSON.stringify(data));
       }
+
     } catch (error) {
       console.log(error);
       alert("Unable to add request");
     }
   };
 
+  // UPDATE REQUEST STATUS
   const handleStatusChange = async (id, status) => {
     if (!window.confirm(`Are you sure you want to ${status} this request?`)) {
       return;
@@ -134,29 +143,49 @@ function Request() {
       } else {
         alert(data.error || JSON.stringify(data));
       }
+
     } catch (error) {
       console.log(error);
       alert("Unable to update request status");
     }
   };
 
+  // EDIT REQUEST
   const handleEdit = async (item) => {
-    const patient_name = window.prompt("Patient Name:", item.patient_name);
+    const patient_name = window.prompt(
+      "Patient Name:",
+      item.patient_name
+    );
     if (patient_name === null) return;
 
-    const blood_group = window.prompt("Blood Group:", item.blood_group);
+    const blood_group = window.prompt(
+      "Blood Group:",
+      item.blood_group
+    );
     if (blood_group === null) return;
 
-    const units_required = window.prompt("Units:", item.units_required);
+    const units_required = window.prompt(
+      "Units:",
+      item.units_required
+    );
     if (units_required === null) return;
 
-    const hospital_name = window.prompt("Hospital:", item.hospital_name);
+    const hospital_name = window.prompt(
+      "Hospital:",
+      item.hospital_name
+    );
     if (hospital_name === null) return;
 
-    const contact_number = window.prompt("Contact:", item.contact_number);
+    const contact_number = window.prompt(
+      "Contact:",
+      item.contact_number
+    );
     if (contact_number === null) return;
 
-    const request_date = window.prompt("Date (YYYY-MM-DD):", item.request_date);
+    const request_date = window.prompt(
+      "Date (YYYY-MM-DD):",
+      item.request_date
+    );
     if (request_date === null) return;
 
     const updatedData = {
@@ -187,12 +216,14 @@ function Request() {
       } else {
         alert(data.error || JSON.stringify(data));
       }
+
     } catch (error) {
       console.log(error);
       alert("Unable to update request");
     }
   };
 
+  // DELETE REQUEST
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this request?")) {
       return;
@@ -214,14 +245,17 @@ function Request() {
         const data = await response.json();
         alert(data.error || JSON.stringify(data));
       }
+
     } catch (error) {
       console.log(error);
       alert("Unable to delete request");
     }
   };
 
+  // REQUEST ACTION BUTTONS
   const renderActions = (item) => (
     <div className="request-actions">
+
       <button
         className="edit-btn"
         onClick={() => handleEdit(item)}
@@ -254,13 +288,49 @@ function Request() {
           </button>
         </>
       )}
+
     </div>
   );
 
   return (
     <div className="request-page">
-      <h1>🩸 All Blood Requests</h1>
-      <p>Manage all blood requests</p>
+
+      {/* REQUEST HERO SECTION */}
+
+      <section className="request-hero">
+
+        <div className="request-hero-content">
+
+          <h1>🩸 All Blood Requests</h1>
+
+          <p>Manage all blood requests</p>
+
+          <h3>
+            Every Request Deserves A Helping Hand ❤️
+          </h3>
+
+        </div>
+
+        {/* RIGHT SIDE IMAGE */}
+
+        <div className="request-hero-image">
+
+          <img
+            src="https://images.pexels.com/photos/4531307/pexels-photo-4531307.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            alt="Blood Bags for Hospital Requests"
+            loading="eager"
+          />
+
+          <div className="request-image-caption">
+            <h2>Blood For Every Life</h2>
+            <p>Help People In Their Time Of Need.</p>
+          </div>
+
+        </div>
+
+      </section>
+
+      {/* ADD NEW REQUEST BUTTON */}
 
       <button
         className="edit-btn add-request-btn"
@@ -269,8 +339,11 @@ function Request() {
         {showForm ? "Close Form" : "+ Add New Request"}
       </button>
 
+      {/* ADD REQUEST FORM */}
+
       {showForm && (
         <form onSubmit={handleSubmit} className="request-form">
+
           <h2>Add New Blood Request</h2>
 
           <input
@@ -289,9 +362,14 @@ function Request() {
             required
           >
             <option value="">Select Blood Group</option>
-            {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((group) => (
-              <option key={group} value={group}>{group}</option>
-            ))}
+
+            {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map(
+              (group) => (
+                <option key={group} value={group}>
+                  {group}
+                </option>
+              )
+            )}
           </select>
 
           <input
@@ -333,10 +411,14 @@ function Request() {
           <button type="submit" className="edit-btn">
             Submit Request
           </button>
+
         </form>
       )}
 
+      {/* SEARCH AND FILTER */}
+
       <div className="request-filters">
+
         <input
           type="text"
           placeholder="Search Patient, Hospital, Blood Group..."
@@ -353,11 +435,15 @@ function Request() {
           <option value="Approved">Approved</option>
           <option value="Rejected">Rejected</option>
         </select>
+
       </div>
 
-      {/* DESKTOP TABLE */}
+      {/* DESKTOP REQUEST TABLE */}
+
       <div className="request-table-container desktop-requests">
+
         <table className="request-table">
+
           <thead>
             <tr>
               <th>ID</th>
@@ -373,8 +459,10 @@ function Request() {
           </thead>
 
           <tbody>
+
             {filteredRequests.length > 0 ? (
               filteredRequests.map((item) => (
+
                 <tr key={item.id}>
                   <td>{item.id}</td>
                   <td>{item.patient_name}</td>
@@ -383,54 +471,99 @@ function Request() {
                   <td>{item.hospital_name}</td>
                   <td>{item.contact_number}</td>
                   <td>{item.request_date}</td>
+
                   <td>
-                    <span className={`status-badge ${item.status?.toLowerCase()}`}>
+                    <span
+                      className={`status-badge ${item.status?.toLowerCase()}`}
+                    >
                       {item.status}
                     </span>
                   </td>
+
                   <td>{renderActions(item)}</td>
                 </tr>
+
               ))
             ) : (
               <tr>
                 <td colSpan="9">No Blood Requests Found</td>
               </tr>
             )}
+
           </tbody>
+
         </table>
+
       </div>
 
       {/* MOBILE REQUEST CARDS */}
+
       <div className="mobile-requests">
+
         {filteredRequests.length > 0 ? (
           filteredRequests.map((item) => (
+
             <div className="request-mobile-card" key={item.id}>
+
               <div className="request-card-header">
+
                 <div>
-                  <span className="request-id">Request #{item.id}</span>
+                  <span className="request-id">
+                    Request #{item.id}
+                  </span>
+
                   <h3>{item.patient_name}</h3>
                 </div>
 
-                <span className={`status-badge ${item.status?.toLowerCase()}`}>
+                <span
+                  className={`status-badge ${item.status?.toLowerCase()}`}
+                >
                   {item.status}
                 </span>
+
               </div>
 
               <div className="request-card-details">
-                <p><strong>Blood Group:</strong> <span className="request-blood-group">{item.blood_group}</span></p>
-                <p><strong>Units Required:</strong> {item.units_required}</p>
-                <p><strong>Hospital:</strong> {item.hospital_name}</p>
-                <p><strong>Contact:</strong> {item.contact_number}</p>
-                <p><strong>Request Date:</strong> {item.request_date}</p>
+
+                <p>
+                  <strong>Blood Group:</strong>{" "}
+                  <span className="request-blood-group">
+                    {item.blood_group}
+                  </span>
+                </p>
+
+                <p>
+                  <strong>Units Required:</strong>{" "}
+                  {item.units_required}
+                </p>
+
+                <p>
+                  <strong>Hospital:</strong> {item.hospital_name}
+                </p>
+
+                <p>
+                  <strong>Contact:</strong> {item.contact_number}
+                </p>
+
+                <p>
+                  <strong>Request Date:</strong> {item.request_date}
+                </p>
+
               </div>
 
               {renderActions(item)}
+
             </div>
+
           ))
         ) : (
-          <p className="no-request-message">No Blood Requests Found</p>
+          <p className="no-request-message">
+            No Blood Requests Found
+          </p>
         )}
+
       </div>
+
     </div>
   );
 }

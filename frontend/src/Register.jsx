@@ -94,6 +94,8 @@ function Register() {
 
   return (
     <div className="register-container">
+
+      {/* Left Side - Registration Form */}
       <div className="register-card">
         <h1>Create Account</h1>
         <p>Join Blood Bank Management System</p>
@@ -182,6 +184,23 @@ function Register() {
           </button>
         </form>
       </div>
+
+      {/* Right Side - Different Blood Donation Image */}
+      <div className="register-image">
+        <img
+          src="https://images.pexels.com/photos/13009648/pexels-photo-13009648.jpeg?auto=compress&cs=tinysrgb&w=1200"
+          alt="Volunteer donating blood in hospital"
+        />
+
+        <div className="register-image-caption">
+          <h2>Become a Life Saver!</h2>
+          <p>
+            Join our community of blood donors.
+            Your one donation can save someone's life.
+          </p>
+        </div>
+      </div>
+
     </div>
   );
 }

@@ -19,6 +19,7 @@ function Donation() {
 
   const token = localStorage.getItem("access_token");
 
+  // FETCH DONATIONS
   const fetchDonations = async () => {
     try {
       const response = await fetch(
@@ -28,7 +29,9 @@ function Donation() {
         }
       );
 
-      if (!response.ok) throw new Error("Donation loading failed");
+      if (!response.ok) {
+        throw new Error("Donation loading failed");
+      }
 
       const data = await response.json();
       setDonations(Array.isArray(data) ? data : []);
@@ -37,6 +40,7 @@ function Donation() {
     }
   };
 
+  // FETCH DONORS
   const fetchDonors = async () => {
     try {
       const response = await fetch(
@@ -46,7 +50,9 @@ function Donation() {
         }
       );
 
-      if (!response.ok) throw new Error("Donor loading failed");
+      if (!response.ok) {
+        throw new Error("Donor loading failed");
+      }
 
       const data = await response.json();
       setDonors(Array.isArray(data) ? data : []);
@@ -60,6 +66,7 @@ function Donation() {
     fetchDonors();
   }, []);
 
+  // FORM INPUT CHANGE
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -67,6 +74,7 @@ function Donation() {
     });
   };
 
+  // RESET FORM
   const resetForm = () => {
     setFormData({
       donor_id: "",
@@ -74,10 +82,12 @@ function Donation() {
       units: "",
       donation_date: "",
     });
+
     setEditId(null);
     setShowForm(false);
   };
 
+  // ADD AND UPDATE DONATION
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -115,6 +125,7 @@ function Donation() {
     }
   };
 
+  // EDIT DONATION
   const handleEdit = (donation) => {
     setFormData({
       donor_id: donation.donor_id,
@@ -125,8 +136,10 @@ function Donation() {
 
     setEditId(donation.id);
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // DELETE DONATION
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this donation?")) {
       return;
@@ -158,6 +171,7 @@ function Donation() {
     }
   };
 
+  // SEARCH AND FILTER
   const filteredDonations = donations.filter((donation) => {
     const matchesSearch = String(donation.donor_id)
       .toLowerCase()
@@ -173,15 +187,38 @@ function Donation() {
   return (
     <div className="donation-page">
 
-      {/* HEADER */}
-      <div className="donation-header">
-        <h1>🩸 Blood Donations</h1>
-        <p className="donation-subtitle">
-          Manage all blood donation records
-        </p>
-      </div>
+      {/* DONATION HERO WITH RIGHT SIDE IMAGE */}
+      <section className="donation-hero">
 
-      {/* ADD BUTTON */}
+        <div className="donation-header">
+          <h1>🩸 Blood Donations</h1>
+
+          <p className="donation-subtitle">
+            Manage all blood donation records
+          </p>
+
+          <h3 className="donation-welcome">
+            Your Donation Can Save A Life ❤️
+          </h3>
+        </div>
+
+        {/* RIGHT SIDE IMAGE */}
+        <div className="donation-hero-image">
+          <img
+            src="https://images.pexels.com/photos/4680222/pexels-photo-4680222.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            alt="Blood donation collection process"
+            loading="eager"
+          />
+
+          <div className="donation-image-caption">
+            <h2>Give Blood, Give Life!</h2>
+            <p>Every Blood Donation Matters.</p>
+          </div>
+        </div>
+
+      </section>
+
+      {/* ADD DONATION BUTTON */}
       <button
         className="add-donation-btn"
         onClick={() => {
@@ -287,7 +324,7 @@ function Donation() {
         </select>
       </div>
 
-      {/* DESKTOP TABLE */}
+      {/* DESKTOP DONATION TABLE */}
       <div className="donation-table-container desktop-donations">
         <table className="donation-table">
           <thead>

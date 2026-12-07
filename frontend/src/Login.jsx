@@ -49,16 +49,14 @@ function Login() {
   return (
     <div className="login-page">
       <div className="login-container">
-        <div className="login-left">
-          <h1>🩸 Blood Bank</h1>
-          <h2>Welcome Back!</h2>
-          <p>Donate Blood, Save Lives.</p>
-        </div>
 
+        {/* Left Side - Login Form */}
         <div className="login-right">
-          <h2>Login Account</h2>
+          <div className="login-logo">🩸 Blood Bank</div>
+
+          <h2>Welcome Back!</h2>
           <p className="login-subtitle">
-            Enter your username and password
+            Login to your account
           </p>
 
           <form onSubmit={handleSubmit}>
@@ -80,14 +78,16 @@ function Login() {
               required
             />
 
-            {error && <p style={{ color: "red" }}>{error}</p>}
+            {error && (
+              <p className="login-error">{error}</p>
+            )}
 
             <button type="submit" disabled={loading}>
               {loading ? "Logging in..." : "Login"}
             </button>
           </form>
 
-          <p style={{ textAlign: "right", marginTop: "12px" }}>
+          <p className="forgot-link">
             <Link to="/forgot-password">
               Forgot Password?
             </Link>
@@ -102,6 +102,24 @@ function Login() {
             ← Back to Home
           </Link>
         </div>
+
+        {/* Right Side - Image */}
+        <div className="login-left">
+          <img
+           src="https://images.pexels.com/photos/37553387/pexels-photo-37553387.jpeg"
+            alt="Blood Donation"
+          />
+
+          <div className="login-image-caption">
+            <h1>Donate Blood</h1>
+            <h2>Save Lives!</h2>
+            <p>
+              Your small contribution can give someone
+              a second chance at life.
+            </p>
+          </div>
+        </div>
+
       </div>
     </div>
   );
