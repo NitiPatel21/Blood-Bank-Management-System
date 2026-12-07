@@ -30,7 +30,7 @@ function ProtectedRoute({ children }) {
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/Blood-Bank-Management-System">
       <Routes>
 
         {/* PUBLIC PAGES */}
@@ -44,7 +44,7 @@ function App() {
           element={<ForgotPassword />}
         />
 
-        {/* ALL PROTECTED PAGES WITH COMMON SIDEBAR */}
+        {/* PROTECTED PAGES WITH COMMON SIDEBAR */}
         <Route
           element={
             <ProtectedRoute>
