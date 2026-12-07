@@ -28,6 +28,7 @@ from .serializers import (
 
 User = get_user_model()
 
+
 # HOME PAGE
 def home(request):
     return JsonResponse({
@@ -75,24 +76,31 @@ def donation_list(request):
     if request.method == 'GET':
         donations = Donation.objects.all()
         serializer = DonationSerializer(donations, many=True)
-
         return Response(serializer.data)
 
     elif request.method == 'POST':
+
         serializer = DonationSerializer(data=request.data)
 
         if serializer.is_valid():
 
+            donor_id = serializer.validated_data.get('donor_id')
+            blood_group = serializer.validated_data.get('blood_group')
+            donation_date = serializer.validated_data.get('donation_date')
+
+            # DUPLICATE CHECK
+            # Same donor, same blood group and same date
             duplicate = Donation.objects.filter(
-                donor_id=serializer.validated_data.get('donor_id'),
-                blood_group=serializer.validated_data.get('blood_group'),
-                units=serializer.validated_data.get('units'),
-                donation_date=serializer.validated_data.get('donation_date')
+                donor_id=donor_id,
+                blood_group=blood_group,
+                donation_date=donation_date
             ).exists()
 
             if duplicate:
                 return Response(
-                    {"error": "This donation record already exists!"},
+                    {
+                        "error": "This donor already has a donation record for this date!"
+                    },
                     status=400
                 )
 
@@ -106,14 +114,15 @@ def donation_list(request):
                     units=F('units') + donation.units
                 )
 
-            return Response(serializer.data, status=201)
+            return Response(
+                DonationSerializer(donation).data,
+                status=201
+            )
 
         return Response(serializer.errors, status=400)
 
 
 # EDIT AND DELETE DONATION
-
-# EDIT AND DELETE DONATION WITH INVENTORY UPDATE
 @api_view(['PUT', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def donation_detail(request, donation_id):
@@ -142,14 +151,39 @@ def donation_detail(request, donation_id):
             old_group = donation.blood_group
             old_units = donation.units
 
+            new_donor_id = serializer.validated_data.get(
+                'donor_id', donation.donor_id
+            )
+
             new_group = serializer.validated_data.get(
                 'blood_group', old_group
             )
+
             new_units = serializer.validated_data.get(
                 'units', old_units
             )
 
-            # Lock inventory records
+            new_date = serializer.validated_data.get(
+                'donation_date', donation.donation_date
+            )
+
+            # DUPLICATE CHECK EXCLUDING CURRENT RECORD
+            duplicate = Donation.objects.filter(
+                donor_id=new_donor_id,
+                blood_group=new_group,
+                donation_date=new_date
+            ).exclude(
+                id=donation.id
+            ).exists()
+
+            if duplicate:
+                return Response(
+                    {
+                        "error": "This donor already has a donation record for this date!"
+                    },
+                    status=400
+                )
+
             inventories = {
                 item.blood_group: item
                 for item in BloodInventory.objects.select_for_update().filter(
@@ -172,7 +206,9 @@ def donation_detail(request, donation_id):
 
                 if difference < 0 and old_inventory.units < abs(difference):
                     return Response(
-                        {"error": "Not enough available units to reduce"},
+                        {
+                            "error": "Not enough available units to reduce"
+                        },
                         status=400
                     )
 
@@ -183,7 +219,9 @@ def donation_detail(request, donation_id):
 
                 if old_inventory.units < old_units:
                     return Response(
-                        {"error": "Not enough available units in old blood group"},
+                        {
+                            "error": "Not enough available units in old blood group"
+                        },
                         status=400
                     )
 
@@ -213,7 +251,9 @@ def donation_detail(request, donation_id):
 
             if inventory.units < donation.units:
                 return Response(
-                    {"error": "Cannot delete: these blood units may already have been used"},
+                    {
+                        "error": "Cannot delete: these blood units may already have been used"
+                    },
                     status=400
                 )
 
@@ -222,11 +262,10 @@ def donation_detail(request, donation_id):
 
             donation.delete()
 
-        return Response({
-            "message": "Donation deleted successfully"
-        })
+        return Response(
+            {"message": "Donation deleted successfully"}
+        )
 
-# BLOOD REQUEST LIST - GET, POST AND PATCH
 
 # BLOOD REQUEST LIST - GET, POST AND PATCH
 @api_view(['GET', 'POST', 'PATCH'])
@@ -289,7 +328,10 @@ def blood_request_list(request):
                             status=404
                         )
 
-                    if inventory.units is None or inventory.units < blood_request.units_required:
+                    if (
+                        inventory.units is None
+                        or inventory.units < blood_request.units_required
+                    ):
                         return Response(
                             {"error": "Not enough blood units available"},
                             status=400
@@ -321,8 +363,6 @@ def blood_request_list(request):
 
 
 # EDIT AND DELETE BLOOD REQUEST
-
-# EDIT AND DELETE BLOOD REQUEST
 @api_view(['PUT', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def blood_request_detail(request, request_id):
@@ -338,7 +378,6 @@ def blood_request_detail(request, request_id):
 
     if request.method == 'DELETE':
 
-        # Approved request cannot be deleted
         if blood_request.status == 'Approved':
             return Response(
                 {
@@ -382,7 +421,10 @@ def donor_detail(request, donor_id):
         donor = Donor.objects.get(id=donor_id)
 
     except Donor.DoesNotExist:
-        return Response({"error": "Donor not found"}, status=404)
+        return Response(
+            {"error": "Donor not found"},
+            status=404
+        )
 
     if request.method == 'PUT':
         serializer = DonorSerializer(donor, data=request.data)
@@ -419,6 +461,7 @@ def register_user(request):
 
     return Response(serializer.errors, status=400)
 
+
 # CONTACT MESSAGE API
 @api_view(['GET', 'POST'])
 @permission_classes([AllowAny])
@@ -448,6 +491,7 @@ def contact_message_list(request):
         serializer = ContactMessageSerializer(messages, many=True)
 
         return Response(serializer.data)
+
 
 # GET SECURITY QUESTION
 @api_view(['POST'])
@@ -500,6 +544,7 @@ def reset_password(request):
 
     try:
         validate_password(new_password, user)
+
     except ValidationError as error:
         return Response({
             "error": list(error.messages)
