@@ -1,4 +1,4 @@
-```python
+
 """
 Django settings for bloodbank project.
 """
@@ -158,4 +158,4 @@ SIMPLE_JWT = {
 
 # DEFAULT PRIMARY KEY
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-```
+
