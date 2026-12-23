@@ -18,7 +18,8 @@ function Login() {
 
     try {
       const response = await fetch(
-       https://blood-bank-backend-tp8x.onrender.com/api/login/        {
+        "https://blood-bank-backend-tp8x.onrender.com/api/login/",
+        {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -105,7 +106,7 @@ function Login() {
         {/* Right Side - Image */}
         <div className="login-left">
           <img
-           src="https://images.pexels.com/photos/37553387/pexels-photo-37553387.jpeg"
+            src="https://images.pexels.com/photos/37553387/pexels-photo-37553387.jpeg"
             alt="Blood Donation"
           />
 
