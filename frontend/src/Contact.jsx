@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import axios from "axios";
 import "./Contact.css";
 
+const API_URL = "https://blood-bank-backend-tp8x.onrender.com/api/";
+
 function Contact() {
   const [formData, setFormData] = useState({
     name: "",
@@ -31,11 +33,18 @@ function Contact() {
 
     try {
       const response = await axios.post(
-        "http://127.0.0.1:8000/api/contact/",
-        formData
+        `${API_URL}contact/`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
       );
 
-      setSuccess(response.data.message);
+      setSuccess(
+        response.data.message || "Message sent successfully!"
+      );
 
       setFormData({
         name: "",
@@ -43,12 +52,16 @@ function Contact() {
         subject: "",
         message: "",
       });
+
     } catch (err) {
+      console.error("Contact Error:", err.response?.data || err);
+
       setError(
         err.response?.data
           ? JSON.stringify(err.response.data)
           : "Message send failed. Please try again."
       );
+
     } finally {
       setLoading(false);
     }
@@ -56,12 +69,14 @@ function Contact() {
 
   return (
     <div className="contact-page">
+
       <section className="contact-hero">
         <h1>Contact Us</h1>
         <p>We are here to help you. Get in touch with us.</p>
       </section>
 
       <div className="contact-container">
+
         <div className="contact-info">
           <h2>Get In Touch</h2>
 
@@ -90,6 +105,7 @@ function Contact() {
           <h2>Send Us a Message</h2>
 
           <form onSubmit={handleSubmit}>
+
             <input
               type="text"
               name="name"
@@ -137,8 +153,10 @@ function Contact() {
             {error && (
               <p className="contact-error">{error}</p>
             )}
+
           </form>
         </div>
+
       </div>
     </div>
   );
