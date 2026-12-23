@@ -28,6 +28,30 @@ function ProtectedRoute({ children }) {
   return token ? children : <Navigate to="/login" />;
 }
 
+// ADMIN PROTECTION
+function AdminRoute({ children }) {
+  const token = localStorage.getItem("access_token");
+  const isAdmin = localStorage.getItem("is_staff") === "true";
+
+  if (!token) {
+    return <Navigate to="/login" />;
+  }
+
+  return isAdmin ? children : <Navigate to="/user-dashboard" />;
+}
+
+// USER PROTECTION
+function UserRoute({ children }) {
+  const token = localStorage.getItem("access_token");
+  const isAdmin = localStorage.getItem("is_staff") === "true";
+
+  if (!token) {
+    return <Navigate to="/login" />;
+  }
+
+  return !isAdmin ? children : <Navigate to="/admin-dashboard" />;
+}
+
 function App() {
   return (
     <BrowserRouter basename="/Blood-Bank-Management-System">
@@ -39,25 +63,57 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
+
         <Route
           path="/forgot-password"
           element={<ForgotPassword />}
         />
 
-        {/* PROTECTED PAGES WITH COMMON SIDEBAR */}
+        {/* ADMIN DASHBOARD */}
         <Route
+          path="/admin-dashboard"
           element={
-            <ProtectedRoute>
+            <AdminRoute>
               <MainLayout />
-            </ProtectedRoute>
+            </AdminRoute>
           }
         >
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/donors" element={<Donors />} />
-          <Route path="/inventory" element={<Inventory />} />
-          <Route path="/donations" element={<Donation />} />
-          <Route path="/requests" element={<Request />} />
+          <Route index element={<Dashboard />} />
+          <Route path="donors" element={<Donors />} />
+          <Route path="inventory" element={<Inventory />} />
+          <Route path="donations" element={<Donation />} />
+          <Route path="requests" element={<Request />} />
         </Route>
+
+        {/* USER DASHBOARD */}
+        <Route
+          path="/user-dashboard"
+          element={
+            <UserRoute>
+              <MainLayout />
+            </UserRoute>
+          }
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="inventory" element={<Inventory />} />
+          <Route path="requests" element={<Request />} />
+        </Route>
+
+        {/* OLD DASHBOARD REDIRECT */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Navigate
+                to={
+                  localStorage.getItem("is_staff") === "true"
+                    ? "/admin-dashboard"
+                    : "/user-dashboard"
+                }
+              />
+            </ProtectedRoute>
+          }
+        />
 
       </Routes>
     </BrowserRouter>
