@@ -11,10 +11,17 @@ import "./MainLayout.css";
 function MainLayout() {
   const navigate = useNavigate();
 
+  const isAdmin = localStorage.getItem("is_staff") === "true";
+
+  const dashboardPath = isAdmin
+    ? "/admin-dashboard"
+    : "/user-dashboard";
+
   // LOGOUT FUNCTION
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
+    localStorage.removeItem("is_staff");
 
     alert("Logout Successfully!");
     navigate("/login");
@@ -23,30 +30,34 @@ function MainLayout() {
   return (
     <div className="app-layout">
 
-      {/* FIXED SIDEBAR */}
+      {/* SIDEBAR */}
       <aside className="app-sidebar">
 
         <h2>🩸 Blood Bank</h2>
 
         <nav>
 
-          <NavLink to="/dashboard">
+          <NavLink to={dashboardPath} end>
             <span>📊</span> Dashboard
           </NavLink>
 
-          <NavLink to="/donors">
-            <span>👥</span> Donors
-          </NavLink>
+          {isAdmin && (
+            <NavLink to="/admin-dashboard/donors">
+              <span>👥</span> Donors
+            </NavLink>
+          )}
 
-          <NavLink to="/inventory">
+          <NavLink to={`${dashboardPath}/inventory`}>
             <span>🩸</span> Blood Inventory
           </NavLink>
 
-          <NavLink to="/donations">
-            <span>❤️</span> Donations
-          </NavLink>
+          {isAdmin && (
+            <NavLink to="/admin-dashboard/donations">
+              <span>❤️</span> Donations
+            </NavLink>
+          )}
 
-          <NavLink to="/requests">
+          <NavLink to={`${dashboardPath}/requests`}>
             <span>📋</span> Blood Requests
           </NavLink>
 
