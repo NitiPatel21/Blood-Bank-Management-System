@@ -9,6 +9,7 @@ function Donation() {
   const [filterGroup, setFilterGroup] = useState("All");
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
+  const [loadingDonors, setLoadingDonors] = useState(false);
 
   const API_URL =
     "https://blood-bank-backend-tp8x.onrender.com/api/";
@@ -20,7 +21,15 @@ function Donation() {
     donation_date: "",
   });
 
-  const token = localStorage.getItem("access_token");
+  // GET TOKEN
+  const getHeaders = () => {
+    const token = localStorage.getItem("access_token");
+
+    return {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    };
+  };
 
   // FETCH DONATIONS
   const fetchDonations = async () => {
@@ -28,9 +37,7 @@ function Donation() {
       const response = await fetch(
         `${API_URL}donations/`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(),
         }
       );
 
@@ -39,7 +46,14 @@ function Donation() {
       }
 
       const data = await response.json();
-      setDonations(Array.isArray(data) ? data : []);
+
+      setDonations(
+        Array.isArray(data)
+          ? data
+          : Array.isArray(data.results)
+          ? data.results
+          : []
+      );
     } catch (error) {
       console.log("Donation Error:", error);
     }
@@ -48,12 +62,12 @@ function Donation() {
   // FETCH DONORS
   const fetchDonors = async () => {
     try {
+      setLoadingDonors(true);
+
       const response = await fetch(
         `${API_URL}donors/`,
         {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(),
         }
       );
 
@@ -62,12 +76,25 @@ function Donation() {
       }
 
       const data = await response.json();
-      setDonors(Array.isArray(data) ? data : []);
+
+      const donorList = Array.isArray(data)
+        ? data
+        : Array.isArray(data.results)
+        ? data.results
+        : [];
+
+      setDonors(donorList);
+
+      console.log("Donors Loaded:", donorList);
     } catch (error) {
       console.log("Donor Error:", error);
+      setDonors([]);
+    } finally {
+      setLoadingDonors(false);
     }
   };
 
+  // LOAD DATA
   useEffect(() => {
     fetchDonations();
     fetchDonors();
@@ -94,9 +121,22 @@ function Donation() {
     setShowForm(false);
   };
 
+  // OPEN ADD DONATION FORM
+  const openDonationForm = () => {
+    setShowForm(true);
+    fetchDonors();
+  };
+
   // ADD AND UPDATE DONATION
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+      alert("Please Login Again!");
+      return;
+    }
 
     const url = editId
       ? `${API_URL}donations/${editId}/`
@@ -105,10 +145,7 @@ function Donation() {
     try {
       const response = await fetch(url, {
         method: editId ? "PUT" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: getHeaders(),
         body: JSON.stringify({
           ...formData,
           donor_id: Number(formData.donor_id),
@@ -116,7 +153,10 @@ function Donation() {
         }),
       });
 
-      const data = await response.json();
+      const data =
+        response.status === 204
+          ? {}
+          : await response.json();
 
       if (!response.ok) {
         alert("Error: " + JSON.stringify(data));
@@ -140,15 +180,22 @@ function Donation() {
   // EDIT DONATION
   const handleEdit = (donation) => {
     setFormData({
-      donor_id: donation.donor_id,
-      blood_group: donation.blood_group,
-      units: donation.units,
-      donation_date: donation.donation_date,
+      donor_id: String(
+        donation.donor_id?.id ?? donation.donor_id ?? ""
+      ),
+      blood_group: donation.blood_group || "",
+      units: donation.units || "",
+      donation_date: donation.donation_date || "",
     });
 
     setEditId(donation.id);
     setShowForm(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    fetchDonors();
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   };
 
   // DELETE DONATION
@@ -166,9 +213,7 @@ function Donation() {
         `${API_URL}donations/${id}/`,
         {
           method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: getHeaders(),
         }
       );
 
@@ -192,7 +237,12 @@ function Donation() {
 
   // SEARCH AND FILTER
   const filteredDonations = donations.filter((donation) => {
-    const matchesSearch = String(donation.donor_id)
+    const donorId =
+      typeof donation.donor_id === "object"
+        ? donation.donor_id?.id
+        : donation.donor_id;
+
+    const matchesSearch = String(donorId ?? "")
       .toLowerCase()
       .includes(search.toLowerCase());
 
@@ -203,10 +253,20 @@ function Donation() {
     return matchesSearch && matchesGroup;
   });
 
+  // DONOR DISPLAY NAME
+  const getDonorName = (donor) => {
+    return (
+      donor.name ||
+      donor.full_name ||
+      donor.username ||
+      `Donor #${donor.id}`
+    );
+  };
+
   return (
     <div className="donation-page">
 
-      {/* DONATION HERO WITH RIGHT SIDE IMAGE */}
+      {/* DONATION HERO */}
       <section className="donation-hero">
 
         <div className="donation-header">
@@ -239,13 +299,7 @@ function Donation() {
       {/* ADD DONATION BUTTON */}
       <button
         className="add-donation-btn"
-        onClick={() => {
-          if (showForm) {
-            resetForm();
-          } else {
-            setShowForm(true);
-          }
-        }}
+        onClick={openDonationForm}
       >
         + Add New Donation
       </button>
@@ -253,24 +307,36 @@ function Donation() {
       {/* DONATION FORM */}
       {showForm && (
         <div className="donation-form-container">
-          <h2>{editId ? "Edit Donation" : "Add New Donation"}</h2>
+
+          <h2>
+            {editId ? "Edit Donation" : "Add New Donation"}
+          </h2>
 
           <form onSubmit={handleSubmit}>
+
+            {/* DONOR DROPDOWN */}
             <select
               name="donor_id"
               value={formData.donor_id}
               onChange={handleChange}
               required
             >
-              <option value="">Select Donor</option>
+              <option value="">
+                {loadingDonors
+                  ? "Loading Donors..."
+                  : donors.length === 0
+                  ? "No Donors Available"
+                  : "Select Donor"}
+              </option>
 
               {donors.map((donor) => (
                 <option key={donor.id} value={donor.id}>
-                  {donor.name}
+                  {getDonorName(donor)}
                 </option>
               ))}
             </select>
 
+            {/* BLOOD GROUP */}
             <select
               name="blood_group"
               value={formData.blood_group}
@@ -279,15 +345,17 @@ function Donation() {
             >
               <option value="">Select Blood Group</option>
 
-              {["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].map(
-                (group) => (
-                  <option key={group} value={group}>
-                    {group}
-                  </option>
-                )
-              )}
+              {[
+                "A+", "A-", "B+", "B-",
+                "O+", "O-", "AB+", "AB-"
+              ].map((group) => (
+                <option key={group} value={group}>
+                  {group}
+                </option>
+              ))}
             </select>
 
+            {/* UNITS */}
             <input
               type="number"
               name="units"
@@ -298,6 +366,7 @@ function Donation() {
               required
             />
 
+            {/* DONATION DATE */}
             <input
               type="date"
               name="donation_date"
@@ -313,12 +382,14 @@ function Donation() {
             <button type="button" onClick={resetForm}>
               Cancel
             </button>
+
           </form>
         </div>
       )}
 
       {/* SEARCH AND FILTER */}
       <div className="donation-filters">
+
         <input
           type="text"
           placeholder="Search Donor ID..."
@@ -332,19 +403,23 @@ function Donation() {
         >
           <option value="All">All Blood Groups</option>
 
-          {["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].map(
-            (group) => (
-              <option key={group} value={group}>
-                {group}
-              </option>
-            )
-          )}
+          {[
+            "A+", "A-", "B+", "B-",
+            "O+", "O-", "AB+", "AB-"
+          ].map((group) => (
+            <option key={group} value={group}>
+              {group}
+            </option>
+          ))}
         </select>
+
       </div>
 
       {/* DESKTOP DONATION TABLE */}
       <div className="donation-table-container desktop-donations">
+
         <table className="donation-table">
+
           <thead>
             <tr>
               <th>ID</th>
@@ -357,19 +432,30 @@ function Donation() {
           </thead>
 
           <tbody>
+
             {filteredDonations.length > 0 ? (
               filteredDonations.map((donation) => (
                 <tr key={donation.id}>
+
                   <td>{donation.id}</td>
-                  <td>{donation.donor_id}</td>
+
+                  <td>
+                    {typeof donation.donor_id === "object"
+                      ? getDonorName(donation.donor_id)
+                      : donation.donor_id}
+                  </td>
+
                   <td className="donation-blood-group">
                     {donation.blood_group}
                   </td>
+
                   <td>{donation.units}</td>
+
                   <td>{donation.donation_date}</td>
 
                   <td>
                     <div className="donation-actions">
+
                       <button
                         className="donation-edit-btn"
                         onClick={() => handleEdit(donation)}
@@ -383,8 +469,10 @@ function Donation() {
                       >
                         Delete
                       </button>
+
                     </div>
                   </td>
+
                 </tr>
               ))
             ) : (
@@ -392,15 +480,20 @@ function Donation() {
                 <td colSpan="6">No Donations Found</td>
               </tr>
             )}
+
           </tbody>
         </table>
       </div>
 
       {/* MOBILE DONATION CARDS */}
       <div className="mobile-donations">
+
         {filteredDonations.length > 0 ? (
           filteredDonations.map((donation) => (
-            <div className="donation-mobile-card" key={donation.id}>
+            <div
+              className="donation-mobile-card"
+              key={donation.id}
+            >
 
               <div className="donation-card-header">
                 <h3>Donation #{donation.id}</h3>
@@ -411,12 +504,17 @@ function Donation() {
               </div>
 
               <div className="donation-card-details">
+
                 <p>
-                  <strong>Donor ID:</strong> {donation.donor_id}
+                  <strong>Donor ID:</strong>{" "}
+                  {typeof donation.donor_id === "object"
+                    ? getDonorName(donation.donor_id)
+                    : donation.donor_id}
                 </p>
 
                 <p>
-                  <strong>Blood Group:</strong> {donation.blood_group}
+                  <strong>Blood Group:</strong>{" "}
+                  {donation.blood_group}
                 </p>
 
                 <p>
@@ -424,11 +522,14 @@ function Donation() {
                 </p>
 
                 <p>
-                  <strong>Donation Date:</strong> {donation.donation_date}
+                  <strong>Donation Date:</strong>{" "}
+                  {donation.donation_date}
                 </p>
+
               </div>
 
               <div className="donation-card-actions">
+
                 <button
                   className="donation-edit-btn"
                   onClick={() => handleEdit(donation)}
@@ -442,13 +543,17 @@ function Donation() {
                 >
                   Delete
                 </button>
+
               </div>
 
             </div>
           ))
         ) : (
-          <p className="no-donations">No Donations Found</p>
+          <p className="no-donations">
+            No Donations Found
+          </p>
         )}
+
       </div>
 
     </div>
