@@ -1,4 +1,4 @@
-
+```python
 """
 Django settings for bloodbank project.
 """
@@ -19,7 +19,11 @@ SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
 
 DEBUG = True
 
-ALLOWED_HOSTS = ["blood-bank-backend-tp8x.onrender.com", "localhost", "127.0.0.1"]
+ALLOWED_HOSTS = [
+    "blood-bank-backend-tp8x.onrender.com",
+    "localhost",
+    "127.0.0.1",
+]
 
 
 # APPLICATIONS
@@ -130,7 +134,9 @@ MAILERS = {
 
 
 # CORS SETTINGS
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOWED_ORIGINS = [
+    "https://nitipatel21.github.io",
+]
 
 
 # DJANGO REST FRAMEWORK
@@ -152,3 +158,4 @@ SIMPLE_JWT = {
 
 # DEFAULT PRIMARY KEY
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+```
