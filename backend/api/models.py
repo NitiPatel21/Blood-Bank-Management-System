@@ -11,6 +11,7 @@ class Donor(models.Model):
     email = models.EmailField(max_length=100, null=True, blank=True)
     address = models.TextField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
+    user_id = models.IntegerField(null=True, blank=True)
 
     class Meta:
         db_table = 'donors'
