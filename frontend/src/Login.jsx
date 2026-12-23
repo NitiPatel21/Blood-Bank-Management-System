@@ -17,26 +17,31 @@ function Login() {
     setLoading(true);
 
     try {
-     
-const response = await fetch(
-  "https://blood-bank-backend-tp8x.onrender.com/api/login/",
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ username, password }),
-  }
-);
+      const response = await fetch(
+        "https://blood-bank-backend-tp8x.onrender.com/api/login/",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ username, password }),
+        }
+      );
 
       const data = await response.json();
 
       if (response.ok) {
         localStorage.setItem("access_token", data.access);
         localStorage.setItem("refresh_token", data.refresh);
+        localStorage.setItem("is_staff", String(data.is_staff));
 
         alert("Login Successful!");
-        navigate("/dashboard");
+
+        if (data.is_staff === true) {
+          navigate("/admin-dashboard");
+        } else {
+          navigate("/user-dashboard");
+        }
       } else {
         setError("Invalid Username or Password!");
       }
