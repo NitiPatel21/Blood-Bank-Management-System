@@ -1,7 +1,7 @@
 
 import React from "react";
 import {
-  BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   Navigate
@@ -54,7 +54,7 @@ function UserRoute({ children }) {
 
 function App() {
   return (
-    <BrowserRouter basename="/Blood-Bank-Management-System">
+    <HashRouter>
       <Routes>
 
         {/* PUBLIC PAGES */}
@@ -116,7 +116,7 @@ function App() {
         />
 
       </Routes>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
