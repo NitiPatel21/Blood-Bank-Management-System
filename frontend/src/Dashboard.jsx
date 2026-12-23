@@ -3,6 +3,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./Dashboard.css";
 
+const API_URL = "https://blood-bank-backend-tp8x.onrender.com/api/";
+
 function Dashboard() {
   const navigate = useNavigate();
 
@@ -15,7 +17,6 @@ function Dashboard() {
   const handleLogout = () => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
-
     alert("Logout Successfully!");
     navigate("/login");
   };
@@ -26,21 +27,23 @@ function Dashboard() {
       try {
         const token = localStorage.getItem("access_token");
 
+        if (!token) {
+          navigate("/login");
+          return;
+        }
+
         const headers = {
           Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
         };
 
-        const [
-          donorRes,
-          inventoryRes,
-          donationRes,
-          requestRes,
-        ] = await Promise.all([
-          fetch("http://127.0.0.1:8000/api/donors/", { headers }),
-          fetch("http://127.0.0.1:8000/api/inventory/", { headers }),
-          fetch("http://127.0.0.1:8000/api/donations/", { headers }),
-          fetch("http://127.0.0.1:8000/api/requests/", { headers }),
-        ]);
+        const [donorRes, inventoryRes, donationRes, requestRes] =
+          await Promise.all([
+            fetch(`${API_URL}donors/`, { headers }),
+            fetch(`${API_URL}inventory/`, { headers }),
+            fetch(`${API_URL}donations/`, { headers }),
+            fetch(`${API_URL}requests/`, { headers }),
+          ]);
 
         if (
           !donorRes.ok ||
@@ -48,26 +51,36 @@ function Dashboard() {
           !donationRes.ok ||
           !requestRes.ok
         ) {
-          throw new Error("API data loading failed");
+          throw new Error("Dashboard API data loading failed");
         }
 
-        const donorData = await donorRes.json();
-        const inventoryData = await inventoryRes.json();
-        const donationData = await donationRes.json();
-        const requestData = await requestRes.json();
+        const [donorData, inventoryData, donationData, requestData] =
+          await Promise.all([
+            donorRes.json(),
+            inventoryRes.json(),
+            donationRes.json(),
+            requestRes.json(),
+          ]);
 
-        setDonors(donorData);
-        setInventory(inventoryData);
-        setDonations(donationData);
-        setRequests(requestData);
+        // HANDLE ARRAY OR PAGINATED API RESPONSE
+        const getArray = (data) => {
+          if (Array.isArray(data)) return data;
+          if (Array.isArray(data.results)) return data.results;
+          return [];
+        };
+
+        setDonors(getArray(donorData));
+        setInventory(getArray(inventoryData));
+        setDonations(getArray(donationData));
+        setRequests(getArray(requestData));
 
       } catch (error) {
-        console.log("Dashboard Error:", error);
+        console.error("Dashboard Error:", error);
       }
     };
 
     fetchData();
-  }, []);
+  }, [navigate]);
 
   // TOTAL BLOOD UNITS
   const totalUnits = inventory.reduce(
@@ -77,15 +90,15 @@ function Dashboard() {
 
   // REQUEST STATUS COUNT
   const approvedRequests = requests.filter(
-    (item) => item.status === "Approved"
+    (item) => item.status?.toLowerCase() === "approved"
   ).length;
 
   const pendingRequests = requests.filter(
-    (item) => item.status === "Pending"
+    (item) => item.status?.toLowerCase() === "pending"
   ).length;
 
   const rejectedRequests = requests.filter(
-    (item) => item.status === "Rejected"
+    (item) => item.status?.toLowerCase() === "rejected"
   ).length;
 
   // RECENT RECORDS
