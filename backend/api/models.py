@@ -1,5 +1,7 @@
+
 from django.db import models
 from django.conf import settings
+
 
 class Donor(models.Model):
     id = models.AutoField(primary_key=True)
@@ -28,7 +30,7 @@ class BloodInventory(models.Model):
 
     def __str__(self):
         return self.blood_group
-        
+
 
 class Donation(models.Model):
     id = models.AutoField(primary_key=True)
@@ -47,6 +49,7 @@ class Donation(models.Model):
 
 class BloodRequest(models.Model):
     id = models.AutoField(primary_key=True)
+    user_id = models.IntegerField(null=True, blank=True)
     patient_name = models.CharField(max_length=100)
     blood_group = models.CharField(max_length=5)
     units_required = models.IntegerField()
@@ -68,6 +71,7 @@ class BloodRequest(models.Model):
     def __str__(self):
         return self.patient_name
 
+
 class ContactMessage(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField()
@@ -80,7 +84,8 @@ class ContactMessage(models.Model):
 
     def __str__(self):
         return self.name
-        
+
+
 class UserSecurityProfile(models.Model):
 
     SECURITY_QUESTIONS = [
