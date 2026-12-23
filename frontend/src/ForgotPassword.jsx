@@ -21,7 +21,7 @@ function ForgotPassword() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/forgot-password/question/",
+        "https://blood-bank-backend-tp8x.onrender.com/api/forgot-password/question/",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -52,7 +52,7 @@ function ForgotPassword() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/forgot-password/reset/",
+        "https://blood-bank-backend-tp8x.onrender.com/api/forgot-password/reset/",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
