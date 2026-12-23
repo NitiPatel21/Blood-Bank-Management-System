@@ -12,6 +12,8 @@ function Request() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const isAdmin = localStorage.getItem("is_staff") === "true";
+
   const [formData, setFormData] = useState({
     patient_name: "",
     blood_group: "",
@@ -21,7 +23,6 @@ function Request() {
     request_date: "",
   });
 
-  // API HEADERS
   const getHeaders = () => {
     const token = localStorage.getItem("access_token");
 
@@ -31,19 +32,19 @@ function Request() {
     };
   };
 
-  // API ERROR MESSAGE
   const getErrorMessage = (data) => {
     if (!data) return "Something went wrong.";
-
     if (data.error) return data.error;
     if (data.detail) return data.detail;
 
     return Object.entries(data)
-      .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(", ") : value}`)
+      .map(([key, value]) =>
+        `${key}: ${Array.isArray(value) ? value.join(", ") : value}`
+      )
       .join("\n") || "Request failed.";
   };
 
-  // FETCH ALL REQUESTS
+  // FETCH REQUESTS
   const fetchRequests = async () => {
     try {
       setLoading(true);
@@ -82,7 +83,7 @@ function Request() {
     fetchRequests();
   }, []);
 
-  // SEARCH AND STATUS FILTER
+  // SEARCH AND FILTER
   const filteredRequests = requests.filter((item) => {
     const searchText = search.toLowerCase();
 
@@ -98,7 +99,7 @@ function Request() {
     return matchesSearch && matchesStatus;
   });
 
-  // FORM INPUT CHANGE
+  // INPUT CHANGE
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -118,7 +119,7 @@ function Request() {
     });
   };
 
-  // ADD NEW REQUEST
+  // ADD REQUEST
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -151,8 +152,13 @@ function Request() {
     }
   };
 
-  // UPDATE REQUEST STATUS
+  // APPROVE / REJECT REQUEST (ADMIN ONLY)
   const handleStatusChange = async (id, status) => {
+    if (!isAdmin) {
+      alert("Only Admin can update request status.");
+      return;
+    }
+
     if (!window.confirm(`Are you sure you want to ${status} this request?`)) {
       return;
     }
@@ -180,34 +186,24 @@ function Request() {
 
   // EDIT REQUEST
   const handleEdit = async (item) => {
-    const patient_name = window.prompt(
-      "Patient Name:",
-      item.patient_name
-    );
+    if (item.status !== "Pending") {
+      alert("Only Pending requests can be edited.");
+      return;
+    }
+
+    const patient_name = window.prompt("Patient Name:", item.patient_name);
     if (patient_name === null) return;
 
-    const blood_group = window.prompt(
-      "Blood Group:",
-      item.blood_group
-    );
+    const blood_group = window.prompt("Blood Group:", item.blood_group);
     if (blood_group === null) return;
 
-    const units_required = window.prompt(
-      "Units:",
-      item.units_required
-    );
+    const units_required = window.prompt("Units:", item.units_required);
     if (units_required === null) return;
 
-    const hospital_name = window.prompt(
-      "Hospital:",
-      item.hospital_name
-    );
+    const hospital_name = window.prompt("Hospital:", item.hospital_name);
     if (hospital_name === null) return;
 
-    const contact_number = window.prompt(
-      "Contact:",
-      item.contact_number
-    );
+    const contact_number = window.prompt("Contact:", item.contact_number);
     if (contact_number === null) return;
 
     const request_date = window.prompt(
@@ -216,7 +212,10 @@ function Request() {
     );
     if (request_date === null) return;
 
-    if (!Number.isInteger(Number(units_required)) || Number(units_required) < 1) {
+    if (
+      !Number.isInteger(Number(units_required)) ||
+      Number(units_required) < 1
+    ) {
       alert("Please enter valid units.");
       return;
     }
@@ -232,14 +231,11 @@ function Request() {
     };
 
     try {
-      const response = await fetch(
-        `${API_URL}requests/${item.id}/`,
-        {
-          method: "PUT",
-          headers: getHeaders(),
-          body: JSON.stringify(updatedData),
-        }
-      );
+      const response = await fetch(`${API_URL}requests/${item.id}/`, {
+        method: "PUT",
+        headers: getHeaders(),
+        body: JSON.stringify(updatedData),
+      });
 
       const data = await response.json();
 
@@ -262,20 +258,16 @@ function Request() {
     }
 
     try {
-      const response = await fetch(
-        `${API_URL}requests/${id}/`,
-        {
-          method: "DELETE",
-          headers: getHeaders(),
-        }
-      );
-
-      const data = await response.json();
+      const response = await fetch(`${API_URL}requests/${id}/`, {
+        method: "DELETE",
+        headers: getHeaders(),
+      });
 
       if (response.ok) {
         await fetchRequests();
         alert("Request Deleted Successfully!");
       } else {
+        const data = await response.json();
         alert(getErrorMessage(data));
       }
     } catch (err) {
@@ -284,25 +276,29 @@ function Request() {
     }
   };
 
-  // REQUEST ACTION BUTTONS
+  // ROLE-BASED ACTION BUTTONS
   const renderActions = (item) => (
     <div className="request-actions">
-      <button
-        className="edit-btn"
-        onClick={() => handleEdit(item)}
-        disabled={item.status !== "Pending"}
-      >
-        Edit
-      </button>
-
-      <button
-        className="delete-btn"
-        onClick={() => handleDelete(item.id)}
-      >
-        Delete
-      </button>
 
       {item.status === "Pending" && (
+        <button
+          className="edit-btn"
+          onClick={() => handleEdit(item)}
+        >
+          Edit
+        </button>
+      )}
+
+      {(isAdmin || item.status === "Pending") && (
+        <button
+          className="delete-btn"
+          onClick={() => handleDelete(item.id)}
+        >
+          Delete
+        </button>
+      )}
+
+      {isAdmin && item.status === "Pending" && (
         <>
           <button
             className="approve-btn"
@@ -319,17 +315,22 @@ function Request() {
           </button>
         </>
       )}
+
     </div>
   );
 
   return (
     <div className="request-page">
 
-      {/* REQUEST HERO SECTION */}
+      {/* HERO SECTION */}
       <section className="request-hero">
         <div className="request-hero-content">
-          <h1>🩸 All Blood Requests</h1>
-          <p>Manage all blood requests</p>
+          <h1>🩸 {isAdmin ? "All Blood Requests" : "My Blood Requests"}</h1>
+          <p>
+            {isAdmin
+              ? "Manage all blood requests"
+              : "Manage your blood requests"}
+          </p>
           <h3>Every Request Deserves A Helping Hand ❤️</h3>
         </div>
 
@@ -347,7 +348,7 @@ function Request() {
         </div>
       </section>
 
-      {/* ADD NEW REQUEST BUTTON */}
+      {/* ADD REQUEST BUTTON */}
       <button
         className="edit-btn add-request-btn"
         onClick={() => setShowForm(!showForm)}
@@ -448,7 +449,9 @@ function Request() {
       </div>
 
       {/* LOADING AND ERROR */}
-      {loading && <p className="no-request-message">Loading Requests...</p>}
+      {loading && (
+        <p className="no-request-message">Loading Requests...</p>
+      )}
 
       {!loading && error && (
         <p className="no-request-message">
@@ -459,7 +462,7 @@ function Request() {
         </p>
       )}
 
-      {/* DESKTOP REQUEST TABLE */}
+      {/* DESKTOP TABLE */}
       {!loading && !error && (
         <div className="request-table-container desktop-requests">
           <table className="request-table">
@@ -508,7 +511,7 @@ function Request() {
         </div>
       )}
 
-      {/* MOBILE REQUEST CARDS */}
+      {/* MOBILE CARDS */}
       {!loading && !error && (
         <div className="mobile-requests">
           {filteredRequests.length > 0 ? (
