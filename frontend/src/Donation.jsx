@@ -10,6 +10,9 @@ function Donation() {
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
 
+  const API_URL =
+    "https://blood-bank-backend-tp8x.onrender.com/api/";
+
   const [formData, setFormData] = useState({
     donor_id: "",
     blood_group: "",
@@ -23,9 +26,11 @@ function Donation() {
   const fetchDonations = async () => {
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/donations/",
+        `${API_URL}donations/`,
         {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
       );
 
@@ -44,9 +49,11 @@ function Donation() {
   const fetchDonors = async () => {
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/api/donors/",
+        `${API_URL}donors/`,
         {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
       );
 
@@ -92,8 +99,8 @@ function Donation() {
     e.preventDefault();
 
     const url = editId
-      ? `http://127.0.0.1:8000/api/donations/${editId}/`
-      : "http://127.0.0.1:8000/api/donations/";
+      ? `${API_URL}donations/${editId}/`
+      : `${API_URL}donations/`;
 
     try {
       const response = await fetch(url, {
@@ -102,7 +109,11 @@ function Donation() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          donor_id: Number(formData.donor_id),
+          units: Number(formData.units),
+        }),
       });
 
       const data = await response.json();
@@ -122,6 +133,7 @@ function Donation() {
       fetchDonations();
     } catch (error) {
       alert("Server Connection Failed!");
+      console.log(error);
     }
   };
 
@@ -141,13 +153,17 @@ function Donation() {
 
   // DELETE DONATION
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this donation?")) {
+    if (
+      !window.confirm(
+        "Are you sure you want to delete this donation?"
+      )
+    ) {
       return;
     }
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/api/donations/${id}/`,
+        `${API_URL}donations/${id}/`,
         {
           method: "DELETE",
           headers: {
@@ -157,7 +173,9 @@ function Donation() {
       );
 
       const data =
-        response.status === 204 ? {} : await response.json();
+        response.status === 204
+          ? {}
+          : await response.json();
 
       if (!response.ok) {
         alert("Error: " + JSON.stringify(data));
@@ -168,6 +186,7 @@ function Donation() {
       fetchDonations();
     } catch (error) {
       alert("Server Connection Failed!");
+      console.log(error);
     }
   };
 
@@ -202,7 +221,6 @@ function Donation() {
           </h3>
         </div>
 
-        {/* RIGHT SIDE IMAGE */}
         <div className="donation-hero-image">
           <img
             src="https://images.pexels.com/photos/4680222/pexels-photo-4680222.jpeg?auto=compress&cs=tinysrgb&w=1200"
@@ -349,6 +367,7 @@ function Donation() {
                   </td>
                   <td>{donation.units}</td>
                   <td>{donation.donation_date}</td>
+
                   <td>
                     <div className="donation-actions">
                       <button
