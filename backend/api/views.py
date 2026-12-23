@@ -11,6 +11,8 @@ from django.core.exceptions import ValidationError
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import (
     Donor, BloodInventory, Donation,
@@ -27,6 +29,32 @@ from .serializers import (
 )
 
 User = get_user_model()
+
+
+# CUSTOM LOGIN SERIALIZER
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+
+        token['is_staff'] = user.is_staff
+        token['username'] = user.username
+
+        return token
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+
+        data['is_staff'] = self.user.is_staff
+        data['username'] = self.user.username
+
+        return data
+
+
+# CUSTOM LOGIN VIEW
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
 
 
 # HOME PAGE
