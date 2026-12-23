@@ -1,4 +1,11 @@
+
 {
+  "name": "blood-bank-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "vite build && node -e \"require('fs').copyFileSync('dist/index.html','dist/404.html')\""
+  },
   "dependencies": {
     "react-router-dom": "^7.18.7"
   }
