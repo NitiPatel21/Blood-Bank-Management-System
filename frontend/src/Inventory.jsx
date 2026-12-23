@@ -4,30 +4,50 @@ import "./Inventory.css";
 
 function Inventory() {
   const [inventory, setInventory] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const API_URL =
+    "https://blood-bank-backend-tp8x.onrender.com/api/inventory/";
 
   useEffect(() => {
     const fetchInventory = async () => {
       try {
+        setLoading(true);
+        setError("");
+
         const token = localStorage.getItem("access_token");
 
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/inventory/",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+        if (!token) {
+          throw new Error("Please Login Again!");
+        }
+
+        const response = await fetch(API_URL, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
         if (!response.ok) {
-          throw new Error("Inventory data loading failed");
+          throw new Error(
+            `Inventory loading failed: ${response.status}`
+          );
         }
 
         const data = await response.json();
-        setInventory(Array.isArray(data) ? data : []);
 
+        const inventoryList = Array.isArray(data)
+          ? data
+          : Array.isArray(data.results)
+          ? data.results
+          : [];
+
+        setInventory(inventoryList);
       } catch (error) {
         console.log("Inventory Error:", error);
+        setError(error.message);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -73,14 +93,21 @@ function Inventory() {
 
       {/* BLOOD GROUP INVENTORY CARDS */}
       <section className="inventory-section">
+
         <h2 className="inventory-section-title">
           Available Blood Groups
         </h2>
 
         <div className="inventory-grid">
-          {inventory.length > 0 ? (
+
+          {loading ? (
+            <p>Loading Inventory...</p>
+          ) : error ? (
+            <p>{error}</p>
+          ) : inventory.length > 0 ? (
             inventory.map((item) => (
               <div className="inventory-card" key={item.id}>
+
                 <div className="blood-icon">🩸</div>
 
                 <h2>{item.blood_group}</h2>
@@ -88,11 +115,13 @@ function Inventory() {
                 <p>Available Units</p>
 
                 <h3>{item.units}</h3>
+
               </div>
             ))
           ) : (
             <p>No Inventory Data Found</p>
           )}
+
         </div>
       </section>
 
