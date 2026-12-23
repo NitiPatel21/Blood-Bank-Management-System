@@ -37,18 +37,14 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
-
         token['is_staff'] = user.is_staff
         token['username'] = user.username
-
         return token
 
     def validate(self, attrs):
         data = super().validate(attrs)
-
         data['is_staff'] = self.user.is_staff
         data['username'] = self.user.username
-
         return data
 
 
@@ -65,10 +61,25 @@ def home(request):
     })
 
 
-# DONOR LIST - GET AND POST
+# ADMIN PERMISSION CHECK
+def is_admin(user):
+    return user.is_authenticated and user.is_staff
+
+
+def admin_permission_error():
+    return Response(
+        {"error": "Only Admin can perform this action"},
+        status=403
+    )
+
+
+# DONOR LIST - ADMIN ONLY
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def donor_list(request):
+
+    if not is_admin(request.user):
+        return admin_permission_error()
 
     if request.method == 'GET':
         donors = Donor.objects.filter(is_active=True)
@@ -85,7 +96,7 @@ def donor_list(request):
         return Response(serializer.errors, status=400)
 
 
-# INVENTORY LIST
+# INVENTORY LIST - ADMIN AND USER
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def inventory_list(request):
@@ -96,10 +107,13 @@ def inventory_list(request):
     return Response(serializer.data)
 
 
-# DONATION LIST - GET AND POST
+# DONATION LIST - ADMIN ONLY
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
 def donation_list(request):
+
+    if not is_admin(request.user):
+        return admin_permission_error()
 
     if request.method == 'GET':
         donations = Donation.objects.all()
@@ -117,7 +131,6 @@ def donation_list(request):
             donation_date = serializer.validated_data.get('donation_date')
 
             # DUPLICATE CHECK
-            # Same donor, same blood group and same date
             duplicate = Donation.objects.filter(
                 donor_id=donor_id,
                 blood_group=blood_group,
@@ -150,10 +163,13 @@ def donation_list(request):
         return Response(serializer.errors, status=400)
 
 
-# EDIT AND DELETE DONATION
+# EDIT AND DELETE DONATION - ADMIN ONLY
 @api_view(['PUT', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def donation_detail(request, donation_id):
+
+    if not is_admin(request.user):
+        return admin_permission_error()
 
     try:
         donation = Donation.objects.get(id=donation_id)
@@ -295,26 +311,47 @@ def donation_detail(request, donation_id):
         )
 
 
-# BLOOD REQUEST LIST - GET, POST AND PATCH
+# BLOOD REQUEST LIST - ADMIN AND USER
 @api_view(['GET', 'POST', 'PATCH'])
 @permission_classes([IsAuthenticated])
 def blood_request_list(request):
 
     if request.method == 'GET':
-        requests = BloodRequest.objects.all()
+
+        if is_admin(request.user):
+            requests = BloodRequest.objects.all()
+        else:
+            requests = BloodRequest.objects.filter(
+                user_id=request.user.id
+            )
+
         serializer = BloodRequestSerializer(requests, many=True)
         return Response(serializer.data)
 
     elif request.method == 'POST':
+
         serializer = BloodRequestSerializer(data=request.data)
 
         if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=201)
+
+            # User ID and status are controlled by backend
+            blood_request = serializer.save(
+                user_id=request.user.id,
+                status='Pending'
+            )
+
+            return Response(
+                BloodRequestSerializer(blood_request).data,
+                status=201
+            )
 
         return Response(serializer.errors, status=400)
 
     elif request.method == 'PATCH':
+
+        # Only Admin can approve or reject
+        if not is_admin(request.user):
+            return admin_permission_error()
 
         request_id = request.data.get('id')
         new_status = request.data.get('status')
@@ -395,8 +432,14 @@ def blood_request_list(request):
 @permission_classes([IsAuthenticated])
 def blood_request_detail(request, request_id):
 
+    # User can access only their own requests
+    queryset = BloodRequest.objects.all()
+
+    if not is_admin(request.user):
+        queryset = queryset.filter(user_id=request.user.id)
+
     try:
-        blood_request = BloodRequest.objects.get(id=request_id)
+        blood_request = queryset.get(id=request_id)
 
     except BloodRequest.DoesNotExist:
         return Response(
@@ -434,16 +477,25 @@ def blood_request_detail(request, request_id):
         )
 
         if serializer.is_valid():
-            serializer.save()
+
+            # Keep original owner and status
+            serializer.save(
+                user_id=blood_request.user_id,
+                status=blood_request.status
+            )
+
             return Response(serializer.data)
 
         return Response(serializer.errors, status=400)
 
 
-# EDIT AND DELETE DONOR
+# EDIT AND DELETE DONOR - ADMIN ONLY
 @api_view(['PUT', 'DELETE'])
 @permission_classes([IsAuthenticated])
 def donor_detail(request, donor_id):
+
+    if not is_admin(request.user):
+        return admin_permission_error()
 
     try:
         donor = Donor.objects.get(id=donor_id)
@@ -455,6 +507,7 @@ def donor_detail(request, donor_id):
         )
 
     if request.method == 'PUT':
+
         serializer = DonorSerializer(donor, data=request.data)
 
         if serializer.is_valid():
@@ -464,6 +517,7 @@ def donor_detail(request, donor_id):
         return Response(serializer.errors, status=400)
 
     elif request.method == 'DELETE':
+
         donor.is_active = False
         donor.save()
 
@@ -496,6 +550,7 @@ def register_user(request):
 def contact_message_list(request):
 
     if request.method == 'POST':
+
         serializer = ContactMessageSerializer(data=request.data)
 
         if serializer.is_valid():
