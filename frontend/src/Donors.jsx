@@ -20,11 +20,14 @@ function Donors() {
 
   const [formData, setFormData] = useState(emptyForm);
 
+  const API_URL =
+    "https://blood-bank-backend-tp8x.onrender.com/api/donors/";
+
   // GET DONORS
   const fetchDonors = () => {
     const token = localStorage.getItem("access_token");
 
-    fetch("http://127.0.0.1:8000/api/donors/", {
+    fetch(API_URL, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -64,8 +67,8 @@ function Donors() {
     const token = localStorage.getItem("access_token");
 
     const url = editId
-      ? `http://127.0.0.1:8000/api/donors/${editId}/`
-      : "http://127.0.0.1:8000/api/donors/";
+      ? `${API_URL}${editId}/`
+      : API_URL;
 
     try {
       const response = await fetch(url, {
@@ -133,7 +136,7 @@ function Donors() {
       const token = localStorage.getItem("access_token");
 
       const response = await fetch(
-        `http://127.0.0.1:8000/api/donors/${id}/`,
+        `${API_URL}${id}/`,
         {
           method: "DELETE",
           headers: {
@@ -142,9 +145,10 @@ function Donors() {
         }
       );
 
-      const data = response.status === 204
-        ? {}
-        : await response.json();
+      const data =
+        response.status === 204
+          ? {}
+          : await response.json();
 
       if (response.ok) {
         alert("Donor Deactivated Successfully!");
