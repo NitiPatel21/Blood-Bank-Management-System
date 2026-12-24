@@ -8,7 +8,7 @@ The **Blood Bank Management System** is a full-stack web application developed t
 
 The system provides a centralized platform to manage blood donors, blood donations, available blood inventory, and patient blood requests.
 
-It is designed with a modern, professional medical theme using red, white, and dark navy colors. The application includes a responsive user interface, secure authentication, and database connectivity.
+It includes separate Admin and User dashboards with role-based access control, secure authentication, and a responsive medical-themed interface.
 
 ## 🎯 Project Objectives
 
@@ -16,6 +16,7 @@ It is designed with a modern, professional medical theme using red, white, and d
 - Maintain accurate blood donation records.
 - Monitor available blood units by blood group.
 - Manage patient blood requests efficiently.
+- Provide separate access for Admin and Users.
 - Improve the organization of blood bank information.
 - Provide a user-friendly and responsive web application.
 
@@ -27,52 +28,62 @@ It is designed with a modern, professional medical theme using red, white, and d
 | Routing | React Router DOM |
 | Backend | Python, Django |
 | API | Django REST Framework |
-| Database | MySQL 8.0 |
+| Database | MySQL-compatible Database (TiDB Cloud) |
 | Authentication | SimpleJWT |
-| Security | Environment Variables, JWT Authentication |
+| Security | JWT Authentication, Environment Variables |
 | API Communication | Fetch API |
+| Frontend Deployment | GitHub Pages |
+| Backend Deployment | Render |
 
 ## ✨ Main Features
 
 ### 1. Home Page
+
 - Professional medical-themed landing page.
-- Blood donation hero section with an image.
+- Blood donation hero section.
 - About Blood Bank information.
 - Why Donate Blood section.
 - All eight blood group categories.
 - How the system works.
-- Project features and registration links.
+- Registration and login links.
 
 ### 2. User Authentication
+
 - User Registration.
 - User Login and Logout.
 - JWT-based authentication.
 - Protected routes.
 - Forgot Password functionality.
-- Security Question and Security Answer verification.
+- Security Question and Answer verification.
 - Password reset functionality.
 
-### 3. Dashboard
-- Total Donors.
-- Available Blood Units.
-- Total Donations.
-- Total Blood Requests.
-- Approved Requests.
-- Pending Requests.
-- Rejected Requests.
-- Blood Group Wise Inventory.
-- Recent Donations.
-- Recent Blood Requests.
+### 3. Role-Based Dashboard
+
+**Admin Dashboard**
+- View total donors.
+- View available blood units.
+- View total donations.
+- View all blood requests.
+- View approved, pending, and rejected requests.
+- View recent donations and requests.
+
+**User Dashboard**
+- View available blood inventory.
+- View personal blood request information.
+- Track request status.
+- Access only user-authorized features.
 
 ### 4. Donor Management
+
 - Add New Donors.
 - View Registered Donors.
 - Update Donor Details.
 - Deactivate Donors.
 - Store donor information such as name, age, gender, blood group, phone, email, and address.
-- Responsive donor table and mobile cards.
+- Search and manage donor records.
 
 ### 5. Blood Inventory Management
+
 - Manage all eight blood groups:
   - A+
   - A-
@@ -84,8 +95,10 @@ It is designed with a modern, professional medical theme using red, white, and d
   - O-
 - Display available blood units.
 - View blood group-wise inventory.
+- Automatically update inventory after donations and approved requests.
 
 ### 6. Blood Donation Management
+
 - Add New Donations.
 - View Donation Records.
 - Update Donation Details.
@@ -93,76 +106,164 @@ It is designed with a modern, professional medical theme using red, white, and d
 - Search donations by Donor ID.
 - Filter donations by Blood Group.
 - Maintain donation dates and units.
+- Automatically increase inventory when a donation is added.
 
 ### 7. Blood Request Management
+
 - Add New Blood Requests.
-- View Patient Requests.
-- Update Request Details.
-- Delete Requests.
-- Approve Requests.
-- Reject Requests.
+- View Blood Requests.
+- Edit and Delete Pending Requests.
+- Approve or Reject Requests (Admin only).
 - Search by Patient Name, Hospital, Blood Group, and Contact Number.
 - Filter requests by Pending, Approved, and Rejected status.
+- Automatically decrease inventory when a request is approved.
 
 ### 8. Contact Us
-- Contact page for user communication.
-- Contact message management through the backend.
 
-### 9. Admin Panel
-- Django Administration Panel.
-- Backend data management.
+- Contact page for user communication.
+- Submit contact messages.
+- Store contact messages through the backend.
+
+### 9. Admin and User Permissions
+
+**Admin Permissions**
+- Access Admin Dashboard.
+- Manage donors and donations.
+- View all blood requests.
+- Approve or reject pending requests.
+- View blood inventory.
+- Manage administrative operations.
+
+**User Permissions**
+- Access User Dashboard.
+- View blood inventory.
+- Add new blood requests.
+- View only their own blood requests.
+- Edit or delete pending requests.
+- Cannot edit or delete approved requests.
+- Cannot access Admin-only features.
 
 ## 🎨 User Interface and Design
 
-The application follows a **Modern Professional Medical Design**.
+The application follows a Modern Professional Medical Design.
 
 - Medical Red: `#DC2626`
 - Dark Navy: `#14213D`
 - White and light backgrounds.
-- Different medical images on individual pages.
-- Large right-side images on informational and management pages.
-- Common fixed sidebar across protected pages.
+- Professional medical images.
+- Common sidebar navigation.
 - Active navigation highlighting.
-- Responsive layouts for desktop and mobile devices.
-- Separate mobile cards and desktop tables where applicable.
-
-### Common Sidebar Navigation
-
-- Dashboard
-- Donors
-- Blood Inventory
-- Donations
-- Blood Requests
-- Logout
-
-The sidebar stays fixed while the main page content scrolls.
+- Responsive desktop and mobile layouts.
+- Separate Admin and User navigation.
 
 ## 🔐 Authentication and Security
 
 - JWT-based authentication using SimpleJWT.
 - Access Token lifetime: 30 minutes.
 - Refresh Token lifetime: 7 days.
+- Protected frontend routes.
+- Role-based access control.
 - Protected API endpoints.
-- Environment variables used for sensitive configuration.
-- `.env` and other private files excluded from GitHub.
-
-**Note:** The backend includes a JWT token refresh endpoint. Automatic frontend token refresh can be added as a further enhancement.
+- Environment variables for sensitive configuration.
+- `.env` and private files excluded from GitHub.
 
 ## 🗄️ Database Tables
 
-The MySQL database is named `blood_bank`.
+The database is named `blood_bank`.
 
 Main database tables include:
 
-1. `donors`
-2. `blood_groups`
-3. `blood_inventory`
-4. `donations`
-5. `blood_requests`
-6. `contact_messages`
+1. `auth_user`
+2. `donors`
+3. `blood_groups`
+4. `blood_inventory`
+5. `donations`
+6. `blood_requests`
+7. `contact_messages`
+8. `user_security_profiles`
 
 ## 🔗 Main API Endpoints
 
 | API Endpoint | Method | Purpose |
 |---|---|---|
-| `/api/` | GET
+| `/api/` | GET | Backend Home |
+| `/api/register/` | POST | User Registration |
+| `/api/login/` | POST | User Login |
+| `/api/token/refresh/` | POST | Refresh JWT Token |
+| `/api/donors/` | GET, POST | Donor Management |
+| `/api/inventory/` | GET | Blood Inventory |
+| `/api/donations/` | GET, POST | Donation Management |
+| `/api/requests/` | GET, POST | Blood Request Management |
+| `/api/contact/` | GET, POST | Contact Messages |
+
+## ⚙️ Installation Guide
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/NitiPatel21/Blood-Bank-Management-System.git
+```
+
+### 2. Frontend Setup
+
+```bash
+cd Blood-Bank-Management-System/frontend
+npm install
+npm run dev
+```
+
+### 3. Backend Setup
+
+Open another terminal:
+
+```bash
+cd Blood-Bank-Management-System/backend
+python -m venv venv
+```
+
+Activate virtual environment:
+
+**Windows:**
+
+```bash
+venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Configure database credentials and environment variables.
+
+Run Django server:
+
+```bash
+python manage.py runserver
+```
+
+## 🌐 Live Project Links
+
+- **Frontend:** https://nitipatel21.github.io/Blood-Bank-Management-System/
+- **Backend API:** https://blood-bank-backend-tp8x.onrender.com/api/
+- **GitHub Repository:** https://github.com/NitiPatel21/Blood-Bank-Management-System
+
+## 🔄 Project Workflow
+
+1. Users register and log in.
+2. Admin and Users are redirected to their respective dashboards.
+3. Admin manages donors and donations.
+4. Donation entries automatically increase blood inventory.
+5. Users submit blood requests.
+6. Admin approves or rejects pending requests.
+7. Approved requests automatically decrease available inventory.
+8. Users can track their own request status.
+
+## ❤️ Project Purpose
+
+The main purpose of this project is to make blood bank management easier, faster, and more organized through a digital platform.
+
+---
+
+**Developed with ❤️ using React.js, Django, and MySQL-compatible Database Technology.**
